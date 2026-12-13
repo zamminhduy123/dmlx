@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, SLOT, PRODUCTS, type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const d = t[lang];
+const date = SLOT.date[lang];
+const host = (u: string) => new URL(u).host;
+const slot = (k: 'hero' | 'build') => (SLOT.open ? d.slot[k](date) : d.slot.off(date));
+---
+<Base lang={lang} title={d.title} description={d.description}>
+<nav><div class="wrap">
+  <a class="mark" href="#top">dmlx</a>
+  <div class="links"><a href="#products">{d.nav.products}</a><a href="#caps">{d.nav.caps}</a><a href="#build">{d.nav.build}</a><a href="#contact">{d.nav.contact}</a></div>
+  <div class="tools">
+    <a class="chip" href="/" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+    <a class="chip" href="/vi/" hreflang="vi" aria-current={lang === 'vi' ? 'true' : undefined}>VI</a>
+    <button class="chip" id="theme" aria-label={d.nav.theme}>◐</button>
+  </div>
+</div><canvas id="strip" aria-hidden="true"></canvas></nav>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <canvas id="noise" aria-hidden="true"></canvas>
+  <div class="hgrid">
+    <h1>{d.hero.h1}</h1>
+    <div>
+      <p class="lead">{d.hero.lead}</p>
+      <div class="ctas"><a class="btn pri" href="#products">{d.hero.cta1}</a><a class="btn" href="#build">{d.hero.cta2}</a></div>
+    </div>
+  </div>
+  <nav class="glance" aria-label={d.glance.label}>
+    <a href="#products"><b>{d.glance.products[0]}</b><span>{d.glance.products[1]}</span><i>→</i></a>
+    <a href="#caps"><b>{d.glance.caps[0]}</b><span>{d.glance.caps[1]}</span><i>→</i></a>
+    <a href="#build"><b>{d.nav.build}</b><span class:list={['avail', { off: !SLOT.open }]}>{slot('hero')}</span><i>→</i></a>
+    <a href="#partners"><b>{d.glance.partners[0]}</b><span>{d.glance.partners[1]}</span><i>→</i></a>
+  </nav>
+</div></section>
+
+<section id="products"><div class="wrap">
+  <div class="head"><h2>{d.products.h2}</h2><p class="lead">{d.products.lead}</p></div>
+  <table class="pindex">
+    <thead><tr>{d.products.cols.map(c => <th scope="col">{c}</th>)}</tr></thead>
+    <tbody>
+      {PRODUCTS.map((p, i) => (
+        <tr>
+          <th scope="row"><a href={p.url}>{p.name}</a><small>{host(p.url)}</small></th>
+          <td>{d.products.rows[i][0]}</td>
+          <td class="mono">{p.platform}</td>
+          <td class="mono">{d.products.rows[i][1]}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="flag">{d.products.flagship}</p>
+
+  <article class="show">
+    <div class="info">
+      <span class="status">{d.products.difflx.status}</span>
+      <h3>difflx</h3>
+      <p class="lead">{d.products.difflx.lead}</p>
+      <ul class="feats">{d.products.difflx.feats.map(f => <li>{f}</li>)}</ul>
+      <a class="btn" href="https://difflx.dmlx.app">difflx.dmlx.app →</a>
+    </div>
+    <div class="stage" id="macstage">
+      <div class="mac" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>difflx</span></div>
+        <div class="mbody">
+          <div class="chat" id="chat"></div>
+          <div class="imgbox"><canvas id="macimg"></canvas><div class="meta"><span id="macstep">ready</span><span id="macver"></span></div></div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="show rev">
+    <div class="info">
+      <span class="status">{d.products.topokkey.status}</span>
+      <h3>Topokkey</h3>
+      <p class="lead">{d.products.topokkey.lead}</p>
+      <ul class="feats">{d.products.topokkey.feats.map(f => <li>{f}</li>)}</ul>
+      <a class="btn" href="https://topokkey.dmlx.app">topokkey.dmlx.app →</a>
+    </div>
+    <div class="stage" id="phonestage">
+      <div class="phone" aria-hidden="true"><div class="screen">
+        <div class="island"></div>
+        <div class="host" id="host"><small>민지</small><div class="bub in">주말에 뭐 해요?</div></div>
+        <div class="draft"><div class="dbox" id="dbox"></div><span class="cbtn" id="cbtn">Check</span></div>
+        <div class="panel">
+          <div class="kb" id="kb"></div>
+          <div class="review" id="review"></div>
+        </div>
+      </div></div>
+    </div>
+  </article>
+</div></section>
+
+<section id="caps"><div class="wrap">
+  <div class="head"><h2>{d.caps.h2}</h2><p class="lead">{d.caps.lead}</p></div>
+  <dl class="rows">
+    {d.caps.items.map(([name, text, where]) => <div><dt>{name}</dt><dd>{text}</dd><dd class="where">{where}</dd></div>)}
+  </dl>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <div class="head"><h2>{d.build.h2}</h2><p class="lead">{d.build.intro}</p></div>
+
+  <div class="whead">
+    <div><h3>{d.build.h3}</h3><p class="lead">{d.build.lead}</p></div>
+    <p class:list={['avail', { off: !SLOT.open }]}>{slot('build')}</p>
+  </div>
+  <div class="band">
+    <canvas id="signal" aria-hidden="true"></canvas>
+    <ol class="flow">
+      {d.build.steps.map(([when, name, text]) => <li><span>{when}</span><h4>{name}</h4><p class="mute">{text}</p></li>)}
+    </ol>
+  </div>
+  <div class="tags">{d.build.tags.map(x => <span>{x}</span>)}</div>
+
+  <div class="part" id="partners">
+    <h3>{d.partners.h3}</h3>
+    <p class="lead">{d.partners.lead}</p>
+    <dl class="rows">
+      {d.partners.roles.map(([role, text]) => <div><dt>{role}</dt><dd>{text}</dd></div>)}
+    </dl>
+    <p class="terms">{d.partners.terms}</p>
+    <a class="btn pri" href={`mailto:hello@dmlx.app?subject=${encodeURIComponent(d.partners.subject)}`}>{d.partners.cta}</a>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>{d.contact.h2}</h2>
+  <p class="lead">{d.contact.lead}</p>
+  <div class="mail"><a href="mailto:hello@dmlx.app">hello@dmlx.app</a><button class="chip" id="copy">{d.contact.copy}</button></div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 dmlx</span><span>{PRODUCTS.map(p => p.name).join(' · ')}</span></div></footer>
+
+<script>import '../scripts/main.js';</script>
+</Base>

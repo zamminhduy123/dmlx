@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dmlx hub prototype</title>
+<meta name="claude:search" content="A prototype homepage for a small software studio called dmlx. A colored dithered noise field resolves into the wordmark and keeps breathing, then two product showcases play on their own: a Mac image app generating a picture from a chat prompt, and an iPhone Korean keyboard typing and correcting a sentence. Dark, precise style in the spirit of Linear and paper.design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root{
+  --bg:light-dark(#fffafa,#0d0a10);--panel:light-dark(#fff,#15111a);--deep:light-dark(#fbeff2,#070509);
+  --ink:light-dark(#1a0d12,#fbf5f7);--mute:light-dark(#6e5a62,#9a8f9e);
+  --line:light-dark(#f0dfe3,#241d2a);--acc:light-dark(#e8264b,#ff4d6d);--on:#fff;
+  --d1:light-dark(#e8264b,#ff4d6d);--d2:light-dark(#ff8a00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+canvas{color:var(--d1);caret-color:var(--d2);display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{border-top:1px solid var(--line);padding:80px 0}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.025em;font-weight:600}
+h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:12px}
+h3{font-size:clamp(26px,3vw,34px)}
+p{margin:0}
+.mute{color:var(--mute)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:60px}
+nav{border-bottom:0}
+#strip{width:100%;height:3px;display:block}
+.ch{position:relative}
+.ch[data-g]{color:transparent}
+.ch[data-g]::after{content:attr(data-g);position:absolute;left:0;top:0;color:var(--d1);font-family:var(--mono);font-weight:400}
+.ch[data-g]:nth-child(3n)::after{color:var(--d2)}
+.mark{font:500 18px var(--mono);text-decoration:none;letter-spacing:-.02em}
+.links{display:flex;gap:22px;margin-left:auto;font-size:14px}
+.links a{text-decoration:none;color:var(--mute)}.links a:hover{color:var(--ink)}
+.tools{display:flex;gap:6px}
+.chip{font:500 13px var(--mono);background:none;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 12px;height:32px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.chip:hover,.chip[aria-current]{color:var(--ink);border-color:var(--mute)}
+@media(max-width:760px){.links{display:none}.tools{margin-left:auto}}
+
+.hero{border:0;padding:48px 0 72px}
+#noise{width:100%;height:clamp(150px,27vw,330px);cursor:crosshair;touch-action:pan-y}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:13px var(--mono);color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+.cap b{color:var(--acc);font-weight:500}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;margin-top:48px;align-items:end}
+.hgrid .lead{margin-top:16px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;font-weight:500;font-size:15px;text-decoration:none;border:1px solid var(--line);width:fit-content}
+.btn.pri{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.btn:hover{border-color:var(--mute)}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.ctas{justify-content:flex-start}}
+
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.facts div{padding:22px;border-right:1px solid var(--line)}
+.facts div:last-child{border:0}
+.facts strong{display:block;font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.02em}
+.facts span{font-size:14px;color:var(--mute)}
+.manifesto{font-size:clamp(20px,2.4vw,26px);line-height:1.35;letter-spacing:-.015em;max-width:34ch;margin-bottom:32px}
+@media(max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.sample{font:12px var(--mono);color:var(--mute);margin-top:14px}
+
+.avail{display:inline-flex;align-items:center;gap:8px;font:13px var(--mono);color:var(--mute);margin-bottom:18px}
+.avail::before,.status::before{content:"";width:12px;height:12px;flex:none;background:conic-gradient(var(--d1) 25%,transparent 0 50%,var(--d2) 0 75%,transparent 0) 0 0/4px 4px}
+.avail::before{animation:dith .5s steps(1) infinite}
+@keyframes dith{50%{background-position:2px 0}}
+.avail.off::before{background:conic-gradient(var(--mute) 25%,transparent 0 75%,var(--mute) 0) 0 0/4px 4px;animation:none;opacity:.6}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mcard{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:24px;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.mcard h3{font-size:22px;margin-bottom:8px}
+.ava{width:132px;height:132px;border-radius:12px;background:var(--deep)}
+dl{margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;font-size:15px}
+dt{color:var(--mute);font-size:13px;padding-top:2px}dd{margin:0}
+@media(max-width:900px){.team{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.mcard{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dt{padding:0}}
+
+/* showcases */
+.head{margin-bottom:48px}
+.show{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:center;padding:24px 0 72px}
+.show.rev{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.show.rev .info{order:2}
+.info{display:flex;flex-direction:column;gap:18px}
+.status{font:12px var(--mono);color:var(--mute);display:inline-flex;align-items:center;gap:8px}
+
+.feats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.feats li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stage{position:relative;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,44px);overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--d1) 22%,transparent),transparent 60%),radial-gradient(80% 70% at 100% 100%,color-mix(in srgb,var(--d2) 14%,transparent),transparent 70%),var(--deep);
+  display:grid;place-items:center;min-height:440px}
+@media(max-width:900px){.show,.show.rev{grid-template-columns:minmax(0,1fr)}.show.rev .info{order:0}.stage{min-height:0}}
+
+/* mac window */
+.mac{width:100%;max-width:620px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;box-shadow:0 30px 80px -20px rgb(0 0 0/.55)}
+.bar{height:34px;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mute)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:auto;margin-right:auto;padding-right:40px}
+.mbody{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);height:330px}
+.chat{border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;overflow:hidden;font-size:13px;line-height:1.45}
+.msg{padding:8px 10px;border-radius:10px;max-width:92%}
+.msg.u{align-self:flex-end;background:var(--acc);color:var(--on)}
+.msg.b{align-self:flex-start;background:var(--deep);color:var(--mute);font:12px var(--mono)}
+.imgbox{position:relative;padding:12px;display:flex;flex-direction:column;gap:8px}
+#macimg{width:100%;flex:1;border-radius:8px;background:var(--deep)}
+.meta{font:11px var(--mono);color:var(--mute);display:flex;justify-content:space-between}
+
+/* phone: Topokkey tokens (from langkey/landing/src/styles.css) */
+.phone{--t-bg:light-dark(#fafaf9,#161413);--t-card:light-dark(#fff,#221f1d);--t-surf:light-dark(#f4f3f1,#2b2826);--t-hair:light-dark(#eeecea,#33302d);
+  --t-ink:light-dark(#1d1b1a,#f5f3f1);--t-sub:light-dark(#6d6966,#a39e9a);--t-acc:#f2622e;--t-acc-fill:light-dark(#d6451f,#d94b26);
+  --t-green:light-dark(#1b6d36,#4cc273);--t-green-soft:light-dark(#e6f6ec,#163322);--t-red:light-dark(#c93b2b,#ff6b5e);--t-red-soft:light-dark(#fdeceb,#3a1d1a);
+  --kb-bg:light-dark(#e8e2da,#242220);--kb-key:light-dark(#fff,#6b6966);--kb-fn:light-dark(#c7bfb6,#474543);--kb-hair:light-dark(#d6cfc5,#3d3a37);
+  width:290px;max-width:100%;border-radius:48px;padding:10px;background:light-dark(#1d1b1a,#3a3633);box-shadow:0 30px 80px -20px rgb(0 0 0/.55);
+  font-family:-apple-system,"SF Pro Text",system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--t-ink)}
+.screen{border-radius:39px;background:var(--t-bg);overflow:hidden;display:flex;flex-direction:column;height:590px}
+.island{width:88px;height:25px;border-radius:20px;background:#000;margin:9px auto 4px;flex:none}
+.host{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:6px 12px;font-size:13.5px;overflow:hidden}
+.host small{align-self:center;font-size:11px;color:var(--t-sub);margin-bottom:auto}
+.bub{max-width:80%;padding:7px 11px;border-radius:17px;line-height:1.35}
+.bub.in{background:var(--t-surf);align-self:flex-start}
+.bub.out{background:var(--t-acc);color:#fff;align-self:flex-end;animation:pop .35s cubic-bezier(.32,.72,0,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.draft{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--kb-bg);flex:none}
+.dbox{flex:1;background:var(--t-card);border-radius:12px;padding:7px 10px;font-size:14px;min-height:34px;line-height:1.4}
+.dbox:empty::before{content:"Type Korean…";color:var(--t-sub)}
+.cbtn{background:var(--t-acc-fill);color:#fff;border-radius:14px;padding:7px 12px;font-size:13px;font-weight:600;transition:transform .2s,filter .2s}
+.tap{transform:scale(.92);filter:brightness(.9)}
+.panel{height:232px;background:var(--kb-bg);flex:none;position:relative}
+.kb{position:absolute;inset:0;padding:8px 3px 18px;display:flex;flex-direction:column;gap:8px}
+.kr{display:flex;gap:4px;height:38px}
+.k{flex:1;border-radius:6px;background:var(--kb-key);display:grid;place-items:center;font-size:16px;box-shadow:0 1px 0 var(--kb-hair);position:relative;overflow:hidden}
+.k.fn{background:var(--kb-fn);flex:1.4;font-size:12px}
+.k.pad{flex:.5;background:none;box-shadow:none}
+.k.sp{flex:5;font-size:11px;color:var(--t-sub)}
+.k.hit::after{content:"";position:absolute;inset:0;background:var(--kb-hair);animation:flash .22s ease-out forwards}
+@keyframes flash{to{opacity:0}}
+.review{position:absolute;inset:0;background:var(--t-bg);padding:10px;display:flex;flex-direction:column;gap:7px;opacity:0;pointer-events:none;transition:opacity .25s;font-size:12.5px}
+.review.on{opacity:1}
+.rhead{display:flex;justify-content:space-between;align-items:center}
+.vchip{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;color:var(--t-red);background:var(--t-red-soft)}
+.vchip.busy{color:var(--t-sub);background:var(--t-surf)}
+.pill{font-size:11px;color:var(--t-sub);background:var(--t-surf);border-radius:999px;padding:4px 10px}
+.issue{background:var(--t-card);border-radius:12px;padding:8px 10px;line-height:1.35}
+.issue .del{color:var(--t-red);background:var(--t-red-soft);text-decoration:line-through;border-radius:4px;padding:0 3px}
+.issue .add{color:var(--t-green);background:var(--t-green-soft);font-weight:600;border-radius:4px;padding:0 3px}
+.issue i{font-style:normal;float:right;font-size:11px;color:var(--t-sub)}
+.issue p{color:var(--t-sub);font-size:11.5px;margin-top:3px}
+.skel{height:44px;border-radius:12px;background:var(--t-card);animation:shim 1s ease-in-out infinite alternate}
+@keyframes shim{to{opacity:.45}}
+.rfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;color:var(--t-sub);font-size:11.5px}
+.caret{display:inline-block;width:2px;height:1.05em;vertical-align:-2px;background:var(--t-acc);animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.whead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.whead .lead{margin-top:4px}
+.band{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--deep)}
+#signal{width:100%;height:clamp(120px,16vw,200px);cursor:crosshair}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.flow li{padding:22px 24px;border-right:1px solid var(--line);background:var(--panel)}
+.flow li:last-child{border:0}
+.flow span{font:12px var(--mono);color:var(--mute)}
+.flow h4{margin:8px 0 6px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+#build .tags{margin-top:20px}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow li{border-right:0;border-bottom:1px solid var(--line)}}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.steps li span{color:var(--mute);font-size:14px}
+.steps h4{margin:0;font-size:18px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tags span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+@media(max-width:760px){.build{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+.mail{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+.mail a{font-size:clamp(28px,5vw,56px);font-weight:600;letter-spacing:-.03em;text-decoration:none}
+.mail a:hover{color:var(--acc)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="mark" href="#top">dmlx</a>
+  <div class="links"><a href="#products">Products</a><a href="#team">Team</a><a href="#build">Work with us</a><a href="#contact">Contact</a></div>
+  <div class="tools">
+    <a class="chip" href="#top" aria-current="true">EN</a><a class="chip" href="#top" title="Vietnamese lives at /vi">VI</a>
+    <button class="chip" id="theme" aria-label="Switch theme">◐</button>
+  </div>
+</div><canvas id="strip" aria-hidden="true"></canvas></nav>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <canvas id="noise" aria-hidden="true"></canvas>
+  <div class="cap"><span id="step">step 0/30</span><span>seed 2412 · <b>2 engineers</b></span></div>
+  <div class="hgrid">
+    <div>
+      <span class="avail" data-slot="hero"></span>
+      <h1>Two AI engineers. Our products, and yours.</h1>
+      <p class="lead">dmlx is a senior AI engineer and an applied AI researcher. We build AI products we use ourselves, and take on client work when a slot is free.</p>
+    </div>
+    <div class="ctas"><a class="btn pri" href="#products">See products</a><a class="btn" href="#build">Hire us for a project</a></div>
+  </div>
+</div></section>
+
+<section id="team"><div class="wrap">
+  <div class="head"><h2>Research to production, in one team of two.</h2><p class="lead">One of us ships AI systems to users. The other studies how they fail. Every project gets both.</p></div>
+  <div class="team">
+    <article class="mcard">
+      <canvas class="ava" aria-hidden="true"></canvas>
+      <div><h3>Senior AI Engineer</h3><p class="mute">Builds AI products end to end and ships them to real users.</p></div>
+    </article>
+    <article class="mcard">
+      <canvas class="ava" aria-hidden="true"></canvas>
+      <div><h3>Applied AI Researcher</h3><p class="mute">Studies how AI systems behave in the real world, and where they break.</p></div>
+    </article>
+  </div>
+</div></section>
+
+<section id="products"><div class="wrap">
+  <div class="head"><h2>Products</h2><p class="lead">Two apps, each on its own subdomain.</p></div>
+
+  <article class="show">
+    <div class="info">
+      <span class="status">macOS · free beta</span>
+      <h3>difflx</h3>
+      <p class="lead">Make and edit images just by asking. Free and private, on your Mac.</p>
+      <ul class="feats"><li>Describe an image, then say what to change</li><li>An agent picks the image, the prompt and the model</li><li>Every version kept: v1, v2, v3</li><li>No account, no cloud, no per-image fees</li></ul>
+      <a class="btn" href="https://difflx.dmlx.app">difflx.dmlx.app →</a>
+    </div>
+    <div class="stage" id="macstage">
+      <div class="mac" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>difflx</span></div>
+        <div class="mbody">
+          <div class="chat" id="chat"></div>
+          <div class="imgbox"><canvas id="macimg"></canvas><div class="meta"><span id="macstep">ready</span><span id="macver"></span></div></div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="show rev">
+    <div class="info">
+      <span class="status">iOS · free beta</span>
+      <h3>Topokkey</h3>
+      <p class="lead">A study keyboard for iPhone with a checker built in. Every real chat becomes Korean practice.</p>
+      <ul class="feats"><li>Write the message yourself, then tap Check</li><li>See what is wrong and why</li><li>Keep only the fixes you agree with</li><li>It lands in your message. You press Send.</li></ul>
+      <a class="btn" href="https://topokkey.dmlx.app">topokkey.dmlx.app →</a>
+    </div>
+    <div class="stage" id="phonestage">
+      <div class="phone" aria-hidden="true"><div class="screen">
+        <div class="island"></div>
+        <div class="host" id="host"><small>민지</small><div class="bub in">주말에 뭐 해요?</div></div>
+        <div class="draft"><div class="dbox" id="dbox"></div><span class="cbtn" id="cbtn">Check</span></div>
+        <div class="panel">
+          <div class="kb" id="kb"></div>
+          <div class="review" id="review"></div>
+        </div>
+      </div></div>
+    </div>
+  </article>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <div class="whead">
+    <div><h2>Bring us the noisy problem.</h2>
+    <p class="lead">Our products come first, so we take outsourced work only when a slot is free. When we do, you get both of us: one to build it, one to find where it breaks.</p></div>
+    <p class="avail" data-slot="build"></p>
+  </div>
+  <div class="band">
+    <canvas id="signal" aria-hidden="true"></canvas>
+    <ol class="flow">
+      <li><span>Week 0 · noise</span><h4>Call</h4><p class="mute">30 minutes. You describe the problem, we say honestly whether AI is the right tool.</p></li>
+      <li><span>Week 1 · first signal</span><h4>Prototype</h4><p class="mute">A working model on your data, with numbers on how well it does.</p></li>
+      <li><span>Weeks 2–8 · clean</span><h4>Ship</h4><p class="mute">Production code, evaluation reports, and everything handed over to you.</p></li>
+    </ol>
+  </div>
+  <div class="tags"><span>AI features &amp; agents</span><span>On-device AI</span><span>Detection &amp; monitoring</span><span>Research prototype → product</span></div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>Have something in mind?</h2>
+  <p class="lead">Tell us what you want to build, or what you need an AI system to catch. We reply within two days.</p>
+  <div class="mail"><a href="mailto:hello@dmlx.app">hello@dmlx.app</a><button class="chip" id="copy">Copy</button></div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 dmlx</span><span>difflx.dmlx.app · topokkey.dmlx.app</span></div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+
+// visibility gate: animations pause off-screen
+const vis = new WeakMap(), waiters = new WeakMap();
+const io = new IntersectionObserver(es => es.forEach(e => {
+  vis.set(e.target, e.isIntersecting);
+  if (e.isIntersecting) (waiters.get(e.target) || []).splice(0).forEach(r => r());
+}));
+const seen = el => vis.get(el) ? Promise.resolve() : new Promise(r => { if (!waiters.has(el)) waiters.set(el, []); waiters.get(el).push(r); });
+
+function mask(cols, rows, src) {
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const g = c.getContext('2d'); g.fillStyle = '#000';
+  if (typeof src === 'function') src(g, cols, rows);
+  else if (src) {
+    let s = rows * 1.25; g.font = `800 ${s}px Inter, sans-serif`;
+    const w = g.measureText(src).width; if (w > cols * .98) s *= cols * .98 / w;
+    g.font = `800 ${s}px Inter, sans-serif`;
+    g.fillText(src, 0, rows * .5 + s * .36);
+  }
+  const d = g.getImageData(0, 0, cols, rows).data, m = new Float32Array(cols * rows);
+  for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255;
+  return m;
+}
+
+// dithered field: target mask mixed with noise; heat (cursor) and col (ambient band) re-noise
+function field(cv, src, cell) {
+  const f = { cv, src, cell, a: 0 };
+  f.size = () => {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    f.ctx = cv.getContext('2d'); f.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    f.cols = Math.floor(r.width / cell); f.rows = Math.floor(r.height / cell);
+    f.m = mask(f.cols, f.rows, f.src); f.heat = new Float32Array(f.cols * f.rows); f.col = new Float32Array(f.cols);
+  };
+  f.set = src => { f.src = src; f.m = mask(f.cols, f.rows, src); };
+  f.draw = () => {
+    const { ctx, cols, rows, m, heat, col } = f, cs = getComputedStyle(cv);
+    const gr = ctx.createLinearGradient(0, 0, cols * cell, rows * cell);
+    gr.addColorStop(0, cs.color); gr.addColorStop(1, cs.caretColor);
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = gr; ctx.beginPath();
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, mix = (f.ax ? f.ax(x / cols) : f.a) * (1 - Math.max(heat[i], col[x]));
+      const v = m[i] * mix + Math.random() * (1 - mix) * .85;
+      if (v > B[(x & 3) + (y & 3) * 4]) ctx.rect(x * cell, y * cell, cell - .6, cell - .6);
+    }
+    ctx.fill();
+  };
+  f.size();
+  return f;
+}
+
+function denoise(f, ms, onStep, from = 0) {
+  if (reduce) { f.a = 1; f.draw(); onStep?.(30); return Promise.resolve(); }
+  return new Promise(done => {
+    const t0 = performance.now();
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / ms);
+      f.a = from + (1 - from) * (1 - (1 - t) ** 3); f.draw(); onStep?.(Math.round(t * 30));
+      t < 1 ? requestAnimationFrame(tick) : done();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function addHeat(f, e) {
+  const r = f.cv.getBoundingClientRect(), cx = (e.clientX - r.left) / f.cell, cy = (e.clientY - r.top) / f.cell, R = 9;
+  for (let y = Math.max(0, cy - R | 0); y < Math.min(f.rows, cy + R); y++)
+    for (let x = Math.max(0, cx - R | 0); x < Math.min(f.cols, cx + R); x++) {
+      const d = Math.hypot(x - cx, y - cy) / R, i = y * f.cols + x;
+      if (d < 1) f.heat[i] = Math.max(f.heat[i], 1 - d);
+    }
+}
+
+// cursor stirs noise, which then settles back on its own
+function stir(f) {
+  if (reduce) return;
+  let run = false;
+  const loop = () => { let m = 0; for (let i = 0; i < f.heat.length; i++) { f.heat[i] *= .9; if (f.heat[i] > m) m = f.heat[i]; } f.draw(); run = m > .01; if (run) requestAnimationFrame(loop); };
+  f.cv.addEventListener('pointermove', e => { addHeat(f, e); if (!run) { run = true; requestAnimationFrame(loop); } });
+}
+
+// hero: denoise once, then breathe forever (a resampling band sweeps across) at ~30fps
+function hero() {
+  const cv = document.getElementById('noise'), step = document.getElementById('step');
+  const f = field(cv, 'dmlx', 5); io.observe(cv);
+  cv.addEventListener('pointermove', e => addHeat(f, e));
+  denoise(f, 1800, s => step.textContent = `step ${s}/30`).then(async () => {
+    if (reduce) return;
+    let last = 0;
+    while (true) {
+      await seen(cv);
+      const now = await new Promise(requestAnimationFrame);
+      if (now - last < 33) continue; last = now;
+      const p = (now % 9000) / 6000, bx = p * (f.cols + 60) - 30;
+      for (let x = 0; x < f.cols; x++) f.col[x] = p <= 1 ? .7 * Math.exp(-(((x - bx) / 7) ** 2)) : 0;
+      for (let i = 0; i < f.heat.length; i++) f.heat[i] *= .9;
+      step.textContent = p <= 1 ? `resampling ${Math.max(0, Math.min(f.cols, bx | 0))}/${f.cols}` : 'step 30/30';
+      f.draw();
+    }
+  });
+  return f;
+}
+
+// difflx: chat → agent plan → denoise into image 1 → "remove the boat" → partial re-noise into v2
+const lake = boat => (g, w, h) => {
+  let s = g.createLinearGradient(0, 0, 0, h * .55); s.addColorStop(0, 'rgba(0,0,0,.04)'); s.addColorStop(1, 'rgba(0,0,0,.4)');
+  g.fillStyle = s; g.fillRect(0, 0, w, h * .55);
+  let r = g.createRadialGradient(w * .32, h * .5, 1, w * .32, h * .5, h * .26); r.addColorStop(0, '#000'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, w, h * .55);
+  g.fillStyle = '#000'; g.globalAlpha = .6; g.beginPath(); g.moveTo(0, h * .55);
+  for (let x = 0; x <= w; x += 4) g.lineTo(x, h * (.47 + .04 * Math.sin(x / w * 7) + .02 * Math.sin(x / w * 19)));
+  g.lineTo(w, h * .55); g.fill();
+  for (let y = h * .58; y < h; y += 3) { g.globalAlpha = .12 + (y / h) * .35; g.fillRect(0, y, w, 1.4); }
+  g.globalAlpha = .55; g.fillRect(w * .26, h * .58, w * .12, 1); g.fillRect(w * .23, h * .63, w * .18, 1);
+  if (boat) {
+    g.globalAlpha = 1; g.beginPath(); g.moveTo(w * .55, h * .7); g.lineTo(w * .8, h * .7); g.lineTo(w * .76, h * .77); g.lineTo(w * .59, h * .77); g.fill();
+    g.fillRect(w * .66, h * .56, 1.5, h * .14);
+    g.globalAlpha = .3; g.fillRect(w * .57, h * .8, w * .22, 1.5);
+  }
+};
+
+function macDemo() {
+  const stage = document.getElementById('macstage'), chat = document.getElementById('chat');
+  const meta = document.getElementById('macstep'), ver = document.getElementById('macver');
+  const f = field(document.getElementById('macimg'), null, 4); io.observe(stage); f.a = 1;
+  stir(f);
+  const say = async (who, text) => {
+    const m = document.createElement('div'); m.className = 'msg ' + who; chat.append(m);
+    if (who === 'b' || reduce) { m.textContent = text; return; }
+    for (const ch of text) { m.textContent += ch; await sleep(28); }
+  };
+  if (reduce) { say('u', 'a rowboat on a calm lake at dawn'); f.set(lake(true)); f.a = 1; f.draw(); meta.textContent = 'image 1'; ver.textContent = 'v1'; return f; }
+  (async () => {
+    while (true) {
+      await seen(stage);
+      chat.innerHTML = ''; f.set(null); f.a = 1; f.draw(); meta.textContent = 'ready'; ver.textContent = '';
+      await sleep(600);
+      await say('u', 'a rowboat on a calm lake at dawn');
+      await sleep(400); await say('b', 'new image · FLUX.2 Klein 4B · memory ok');
+      f.set(lake(true)); f.a = 0;
+      await denoise(f, 2600, s => meta.textContent = `step ${s}/30`);
+      meta.textContent = 'image 1'; ver.textContent = 'v1';
+      await sleep(1800); await seen(stage);
+      await say('u', 'remove the boat');
+      await sleep(400); await say('b', 'edit image 1 · FLUX.2 Klein 4B');
+      f.set(lake(false));
+      await denoise(f, 2000, s => meta.textContent = `step ${s}/30`, .3);
+      meta.textContent = 'image 1'; ver.textContent = 'v1 · v2';
+      await sleep(3400);
+    }
+  })();
+  return f;
+}
+
+// Topokkey: type in the draft box → Check → verdict + fixes → Insert → message lands in the chat
+function phoneDemo() {
+  const stage = document.getElementById('phonestage'), dbox = document.getElementById('dbox'), cbtn = document.getElementById('cbtn');
+  const kb = document.getElementById('kb'), rv = document.getElementById('review'), host = document.getElementById('host');
+  io.observe(stage);
+  const key = (k, c = '') => `<span class="k ${c}" data-k="${k}">${k}</span>`;
+  kb.innerHTML = `<div class="kr">${[...'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ'].map(k => key(k)).join('')}</div>
+    <div class="kr"><span class="k pad"></span>${[...'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ'].map(k => key(k)).join('')}<span class="k pad"></span></div>
+    <div class="kr"><span class="k fn">⇧</span>${[...'ㅋㅌㅊㅍㅠㅜㅡ'].map(k => key(k)).join('')}<span class="k fn">⌫</span></div>
+    <div class="kr"><span class="k fn">123</span><span class="k fn">🌐</span><span class="k sp" data-k=" ">한국어</span><span class="k fn" style="flex:1.9">return</span></div>`;
+  const I = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', F = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+  const jamo = ch => { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return [ch]; return [I[c / 588 | 0], V[(c % 588) / 28 | 0], F[c % 28]].filter(j => j.trim()); };
+  const S = '친구을 만나러 학교에 가는중이에요', FIXED = '친구를 만나러 학교에 가는 중이에요';
+  const caret = '<span class="caret"></span>';
+  const press = async k => { const el = kb.querySelector(`[data-k="${k}"]`); if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } await sleep(75); };
+  const tap = async el => { el.classList.add('tap'); await sleep(220); el.classList.remove('tap'); };
+  const issues = `
+    <div class="issue"><i>을/를</i><span class="del">친구을</span> → <span class="add">친구를</span><p>친구 ends in a vowel, so the object particle is 를.</p></div>
+    <div class="issue"><i>␣</i><span class="del">가는중이에요</span> → <span class="add">가는 중이에요</span><p>중 is a dependent noun here. Write it as its own word.</p></div>`;
+  if (reduce) { dbox.textContent = S; rv.className = 'review on'; rv.innerHTML = `<div class="rhead"><span class="vchip">! Needs fixing</span><span class="pill">Keyboard</span></div>${issues}`; return; }
+  (async () => {
+    while (true) {
+      await seen(stage);
+      host.querySelectorAll('.out').forEach(b => b.remove());
+      dbox.innerHTML = ''; rv.className = 'review'; await sleep(800);
+      let s = '';
+      for (const ch of S) { for (const j of jamo(ch)) await press(j); s += ch; dbox.innerHTML = s + caret; }
+      await sleep(500); await tap(cbtn);
+      rv.innerHTML = `<div class="rhead"><span class="vchip busy">Checking your sentence…</span><span class="pill">Keyboard</span></div><div class="skel"></div><div class="skel"></div>`;
+      rv.className = 'review on'; await sleep(1100);
+      rv.innerHTML = `<div class="rhead"><span class="vchip">! Needs fixing</span><span class="pill">Keyboard</span></div>${issues}
+        <div class="rfoot"><span>2 of 2 fixes</span><span class="cbtn" id="ins">Insert</span></div>`;
+      await sleep(2600); await seen(stage);
+      await tap(document.getElementById('ins'));
+      rv.className = 'review'; dbox.innerHTML = '';
+      const b = document.createElement('div'); b.className = 'bub out'; b.textContent = FIXED; host.append(b);
+      await sleep(3200);
+    }
+  })();
+}
+
+const fields = [];
+
+// text denoise: glyph noise resolves into the real characters; layout never shifts
+const GL = '░▒▓█▚▞▖▗▘▝▙▟';
+function prep(el) {
+  if (el._ch) return el._ch;
+  const t = el.textContent; el.setAttribute('aria-label', t);
+  el.innerHTML = [...t].map(c => c === ' ' ? ' ' : `<span class="ch" aria-hidden="true">${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('');
+  return el._ch = [...el.querySelectorAll('.ch')];
+}
+function textDenoise(el, ms = 900) {
+  if (reduce || el._busy) return;
+  const ch = prep(el), n = ch.length, r = ch.map((_, i) => Math.random() * .55 + i / n * .45);
+  el._busy = true; const t0 = performance.now();
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / ms);
+    ch.forEach((c, i) => p < r[i] ? c.dataset.g = GL[Math.random() * GL.length | 0] : delete c.dataset.g);
+    p < 1 ? requestAnimationFrame(tick) : el._busy = false;
+  };
+  requestAnimationFrame(tick);
+}
+const tio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { textDenoise(e.target, 1000); tio.unobserve(e.target); } }), { threshold: .6 });
+document.querySelectorAll('h1, h2, h3, .flow h4').forEach(h => tio.observe(h));
+document.querySelectorAll('.links a, .mark, .mail a').forEach(a => a.addEventListener('pointerenter', () => textDenoise(a, 450)));
+
+// nav strip: scroll progress drawn as dithered noise with a fuzzy leading edge
+{
+  const cv = document.getElementById('strip'), ctx = cv.getContext('2d'), C = 3;
+  const draw = () => {
+    const w = cv.clientWidth, dpr = devicePixelRatio || 1; cv.width = w * dpr; cv.height = C * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), cols = w / C | 0, cs = getComputedStyle(cv);
+    const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, cs.color); g.addColorStop(1, cs.caretColor);
+    ctx.fillStyle = g; ctx.beginPath();
+    for (let x = 0; x < cols; x++) { const d = x / cols - p, v = d < 0 ? 1 : Math.max(0, 1 - d * 12); if (Math.random() < v * .9 + .04) ctx.rect(x * C, 0, C - .5, C); }
+    ctx.fill();
+  };
+  let q = 0; addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; draw(); }); }, { passive: true });
+  addEventListener('resize', draw); draw();
+  if (!reduce) setInterval(() => { if (!document.hidden) draw(); }, 120);
+}
+
+// one switch for client availability, shown in hero and Work with us
+const SLOT = { open: true, date: 'Feb 2027' };
+document.querySelectorAll('[data-slot]').forEach(el => {
+  el.classList.toggle('off', !SLOT.open);
+  el.textContent = SLOT.open ? (el.dataset.slot === 'hero' ? `Open for one outsourced project · from ${SLOT.date}` : `1 slot open · from ${SLOT.date}`) : `Fully booked · next slot ${SLOT.date}`;
+});
+
+document.fonts.ready.then(() => {
+  fields.push(hero(), macDemo());
+  // Work band: a signal line, noisy on the left (week 0), clean on the right (ship)
+  {
+    const cv = document.getElementById('signal');
+    const wave = (g, w, h) => { g.strokeStyle = '#000'; g.lineWidth = Math.max(3, h * .07); g.lineJoin = 'round'; g.beginPath();
+      for (let x = 0; x <= w; x++) { const t = x / w, y = h * .5 + h * .26 * Math.sin(t * 9.5) * (0.55 + .45 * Math.sin(t * 2.3)); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
+    const f = field(cv, wave, 4); f.ax = t => Math.min(1, Math.max(0, (t - .08) / .62)) ** 1.4;
+    fields.push(f); io.observe(cv); stir(f); f.draw();
+    if (!reduce) (async () => { while (true) { await seen(cv); f.draw(); await sleep(90); } })();
+  }
+  // faceless avatars: each member is a field that denoises into their discipline
+  const net = (g, w, h) => { const L = [3, 5, 5, 2], P = L.map((n, i) => Array.from({ length: n }, (_, j) => [w * (.15 + i * .233), h * ((j + 1) / (n + 1))]));
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
+    for (let i = 0; i < 3; i++) for (const a of P[i]) for (const b of P[i + 1]) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+    for (const l of P) for (const [x, y] of l) { g.beginPath(); g.arc(x, y, w * .055, 0, 7); g.fill(); } };
+  const spike = (g, w, h) => { g.strokeStyle = '#000'; g.lineWidth = 2.2; g.beginPath();
+    for (let x = 0; x <= w; x++) { const t = x / w, y = h * .55 + h * .08 * Math.sin(t * 22) + (Math.abs(t - .68) < .03 ? -h * .42 * (1 - Math.abs(t - .68) / .03) : 0); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); g.globalAlpha = .25; g.beginPath(); g.arc(w * .68, h * .2, w * .13, 0, 7); g.fill(); };
+  document.querySelectorAll('.ava').forEach((cv, i) => {
+    const f = field(cv, [net, spike][i], 3); fields.push(f); io.observe(cv);
+    stir(f);
+    seen(cv).then(() => denoise(f, 1600 + i * 400));
+  });
+  phoneDemo();
+  const ro = new ResizeObserver(() => fields.forEach(f => { f.size(); f.draw(); }));
+  fields.forEach(f => ro.observe(f.cv));
+});
+
+document.getElementById('theme').addEventListener('click', () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+  fields.forEach(f => f.draw());
+});
+
+document.getElementById('copy').addEventListener('click', async e => {
+  try { await navigator.clipboard.writeText('hello@dmlx.app'); e.target.textContent = 'Copied'; }
+  catch { e.target.textContent = 'Select & copy'; }
+});
+}
+</script>
+</body>
+</html>
