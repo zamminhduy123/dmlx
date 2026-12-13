@@ -131,7 +131,7 @@ const slot = (k: 'hero' | 'build') => (SLOT.open ? d.slot[k](date) : d.slot.off(
 <section id="contact"><div class="wrap">
   <h2>{d.contact.h2}</h2>
   <p class="lead">{d.contact.lead}</p>
-  <div class="mail"><a href="mailto:hello@dmlx.app">hello@dmlx.app</a><button class="chip" id="copy">{d.contact.copy}</button></div>
+  <div class="mail"><a href="mailto:hello@dmlx.app">hello@dmlx.app</a><button class="chip" id="copy" data-copied={d.contact.copied} data-copy-fail={d.contact.copyFail}>{d.contact.copy}</button></div>
 </div></section>
 </main>
 

@@ -261,7 +261,7 @@ document.getElementById('theme').addEventListener('click', () => {
 });
 
 document.getElementById('copy').addEventListener('click', async e => {
-  try { await navigator.clipboard.writeText('hello@dmlx.app'); e.target.textContent = 'Copied'; }
-  catch { e.target.textContent = 'Select & copy'; }
+  try { await navigator.clipboard.writeText('hello@dmlx.app'); e.target.textContent = e.target.dataset.copied || 'Copied'; }
+  catch { e.target.textContent = e.target.dataset.copyFail || 'Select & copy'; }
 });
 }
